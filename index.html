@@ -1,1 +1,155 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MovieHub - Discover Movies</title>
+<meta name="description" content="Discover movies, explore cinema, read movie details and watch official trailers on MovieHub.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#101116;color:#fff;font-family:Arial,sans-serif}
+header{background:#181a22;padding:18px 6%;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.logo{font-size:27px;font-weight:900;color:#ffbd39}
+nav a{color:#ddd;text-decoration:none;margin:0 10px;font-size:14px}
+.hero{padding:65px 7%;background:linear-gradient(90deg,#171923,#252039);text-align:center}
+.hero h1{font-size:42px;margin-bottom:12px}
+.hero p{color:#ccc;margin-bottom:24px}
+.search{width:min(500px,100%);padding:15px;border:0;border-radius:8px;font-size:15px}
+button{cursor:pointer;border:0;border-radius:6px;padding:11px 17px;font-weight:bold}
+.primary{background:#ffbd39;color:#171717}
+.section{padding:30px 6%}
+.section h2{margin-bottom:18px;font-size:23px}
+.categories{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.categories button{background:#292b36;color:white}
+.categories button.active{background:#ffbd39;color:#111}
+.ad{margin:22px auto;padding:23px 10px;text-align:center;border:1px dashed #777;border-radius:8px;color:#aaa;max-width:1000px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:20px}
+.movie{background:#1d202a;border-radius:9px;overflow:hidden;cursor:pointer;transition:.2s}
+.movie:hover{transform:translateY(-5px)}
+.poster{height:220px;display:flex;align-items:center;justify-content:center;text-align:center;padding:15px;font-size:22px;font-weight:900;background:linear-gradient(145deg,#5b284a,#172b48)}
+.movie:nth-child(3n) .poster{background:linear-gradient(145deg,#a44d22,#291d40)}
+.movie:nth-child(3n+1) .poster{background:linear-gradient(145deg,#234d60,#25203c)}
+.info{padding:12px}
+.info h3{font-size:15px;margin-bottom:7px}
+.info p{font-size:12px;color:#aaa}
+.details{display:none;position:fixed;inset:0;background:#000c;z-index:5;align-items:center;justify-content:center;padding:20px}
+.panel{background:#20232e;padding:25px;border-radius:12px;max-width:500px;width:100%;max-height:90vh;overflow:auto}
+.panel h2{margin-bottom:12px}
+.panel p{color:#ccc;line-height:1.6;margin:10px 0}
+.close{float:right;background:#444;color:white}
+footer{padding:30px 6%;background:#181a22;color:#aaa;text-align:center;line-height:2}
+footer a{color:#ffbd39}
+@media(max-width:600px){.hero h1{font-size:30px}nav{width:100%}.poster{height:190px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">🎬 MovieHub</div>
+ <nav>
+  <a href="#home">Home</a>
+  <a href="#movies">Movies</a>
+  <a href="#sponsor">Advertise</a>
+  <a href="#contact">Contact</a>
+ </nav>
+</header>
+
+<section class="hero" id="home">
+ <h1>Discover Your Next Movie</h1>
+ <p>Explore cinema, discover stories and find your next favourite film.</p>
+ <input class="search" id="search" placeholder="Search movies..." oninput="renderMovies()">
+</section>
+
+<div class="ad" id="sponsor">
+ <strong>YOUR BRAND HERE</strong><br>
+ Sponsor advertisement space – contact us for promotions.
+</div>
+
+<section class="section" id="movies">
+ <h2>Explore Movies</h2>
+ <div class="categories">
+  <button class="active" onclick="filter('All',this)">All</button>
+  <button onclick="filter('Bollywood',this)">Bollywood</button>
+  <button onclick="filter('Hollywood',this)">Hollywood</button>
+  <button onclick="filter('South Indian',this)">South Indian</button>
+  <button onclick="filter('Animation',this)">Animation</button>
+ </div>
+ <div class="grid" id="movieGrid"></div>
+</section>
+
+<div class="ad">
+ <strong>ADVERTISEMENT SPACE</strong><br>
+ Your sponsor banner can appear here.
+</div>
+
+<section class="section">
+ <h2>Advertise With MovieHub</h2>
+ <p style="color:#bbb;line-height:1.8">Want to promote your business, brand or service? Contact us to discuss sponsored placements and banner advertising.</p>
+ <br>
+ <a href="mailto:YOUR-EMAIL@example.com" style="color:#ffbd39">Contact for advertising</a>
+</section>
+
+<footer id="contact">
+ <div class="logo">🎬 MovieHub</div>
+ Discover movies and entertainment.<br>
+ <a href="#sponsor">Promote With Us</a> |
+ <a href="mailto:YOUR-EMAIL@example.com">Contact Us</a>
+ <p>© 2026 MovieHub. All rights reserved.</p>
+ <small>Movie titles in this initial demo are examples. MovieHub does not host or distribute full movies.</small>
+</footer>
+
+<div class="details" id="details" onclick="if(event.target===this)closeDetails()">
+ <div class="panel">
+  <button class="close" onclick="closeDetails()">Close ✕</button>
+  <h2 id="detailTitle"></h2>
+  <p id="detailInfo"></p>
+  <p id="detailDescription"></p>
+  <a id="trailer" target="_blank" rel="noopener" class="primary" style="display:inline-block;padding:12px;border-radius:6px;color:#111;text-decoration:none">Find Official Trailer</a>
+ </div>
+</div>
+
+<script>
+const movies=[
+ {title:"Dangal",category:"Bollywood",year:2016,genre:"Drama · Sports",description:"A sports drama about a former wrestler who trains his daughters to become competitive wrestlers."},
+ {title:"3 Idiots",category:"Bollywood",year:2009,genre:"Comedy · Drama",description:"Three engineering students discover friendship, ambition and the importance of learning."},
+ {title:"Jawan",category:"Bollywood",year:2023,genre:"Action · Thriller",description:"An action thriller featuring a man with a mission to address social issues."},
+ {title:"Inception",category:"Hollywood",year:2010,genre:"Sci-Fi · Thriller",description:"A science-fiction thriller exploring dreams and the power of the subconscious."},
+ {title:"Interstellar",category:"Hollywood",year:2014,genre:"Sci-Fi · Adventure",description:"A team travels beyond Earth in search of a future for humanity."},
+ {title:"The Dark Knight",category:"Hollywood",year:2008,genre:"Action · Crime",description:"A superhero crime drama set in Gotham City."},
+ {title:"Baahubali",category:"South Indian",year:2015,genre:"Action · Drama",description:"An epic historical fantasy about a kingdom, family and destiny."},
+ {title:"RRR",category:"South Indian",year:2022,genre:"Action · Drama",description:"A fictional action drama about two revolutionaries and their friendship."},
+ {title:"Drishyam",category:"South Indian",year:2013,genre:"Mystery · Thriller",description:"A suspenseful family thriller about protecting loved ones."},
+ {title:"Frozen",category:"Animation",year:2013,genre:"Animation · Family",description:"An animated adventure about two sisters and a magical kingdom."},
+ {title:"Toy Story",category:"Animation",year:1995,genre:"Animation · Comedy",description:"An animated adventure about toys that come to life."},
+ {title:"Finding Nemo",category:"Animation",year:2003,genre:"Animation · Adventure",description:"A family adventure about a father searching for his lost son."}
+];
+let selected="All";
+function renderMovies(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const list=movies.filter(m=>(selected==="All"||m.category===selected)&&m.title.toLowerCase().includes(q));
+ document.getElementById("movieGrid").innerHTML=list.map((m,i)=>`
+ <article class="movie" onclick="showDetails(${movies.indexOf(m)})">
+  <div class="poster">${m.title}</div>
+  <div class="info"><h3>${m.title}</h3><p>${m.year} · ${m.category}</p></div>
+ </article>`).join("")||"<p>No movies found.</p>";
+}
+function filter(category,button){
+ selected=category;
+ document.querySelectorAll(".categories button").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+ renderMovies();
+}
+function showDetails(i){
+ const m=movies[i];
+ document.getElementById("detailTitle").textContent=m.title;
+ document.getElementById("detailInfo").textContent=m.year+" · "+m.category+" · "+m.genre;
+ document.getElementById("detailDescription").textContent=m.description;
+ document.getElementById("trailer").href="https://www.youtube.com/results?search_query="+encodeURIComponent(m.title+" official movie trailer");
+ document.getElementById("details").style.display="flex";
+}
+function closeDetails(){document.getElementById("details").style.display="none"}
+renderMovies();
+</script>
+</body>
+</html>
+
